@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | TODO list{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <h1>{{ page_title }}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == "tags" %}
+        <fieldset class="mb-3">
+          <legend class="form-label">{{ field.label }}</legend>
+          {{ field }}
+          {% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+        </fieldset>
+        {% else %}
+        <div class="mb-3{% if field.field.widget.input_type == 'checkbox' %} form-check{% endif %}">
+          {% if field.field.widget.input_type == 'checkbox' %}
+            {{ field }}
+            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% else %}
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+      <button class="btn btn-primary" type="submit">Submit</button>
+      <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

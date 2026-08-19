@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-heading">
+    <h1>TODO list</h1>
+    <a class="btn btn-primary btn-lg" href="{% url 'tasks:task-create' %}">Add task</a>
+  </div>
+
+  {% for task in task_list %}
+    <article class="task-row">
+      <div class="task-body">
+        <h2 class="task-title">
+          {{ task.content }}
+          {% if task.is_done %}
+            <span class="status status-done">Done</span>
+          {% else %}
+            <span class="status status-pending">Not done</span>
+          {% endif %}
+        </h2>
+
+        <p class="task-dates">
+          Created: {{ task.datetime|date:"F j, Y, P" }}
+          {% if task.deadline %}
+            <span class="deadline">Deadline: {{ task.deadline|date:"F j, Y, P" }}</span>
+          {% endif %}
+        </p>
+
+        <p class="task-links">
+          <span class="text-secondary">Tags:</span>
+          {% for tag in task.tags.all %}
+            {{ tag.name }}{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            —
+          {% endfor %}
+          <a href="{% url 'tasks:task-update' pk=task.pk %}">Update</a>
+          <a href="{% url 'tasks:task-delete' pk=task.pk %}">Delete</a>
+        </p>
+      </div>
+
+      <form method="post" action="{% url 'tasks:task-toggle-status' pk=task.pk %}">
+        {% csrf_token %}
+        {% if task.is_done %}
+          <button class="btn btn-secondary btn-lg" type="submit">Undo</button>
+        {% else %}
+          <button class="btn btn-success btn-lg" type="submit">Complete</button>
+        {% endif %}
+      </form>
+    </article>
+  {% empty %}
+    <div class="empty-state">There are no tasks yet.</div>
+  {% endfor %}
+{% endblock %}
